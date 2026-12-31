@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="bg_deep">#07050F</color>
+    <color name="bg_card">#120D20</color>
+    <color name="bg_card_alt">#1A132B</color>
+    <color name="bg_input">#0C081A</color>
+    <color name="stroke_card">#2A1F44</color>
+    <color name="stroke_soft">#33265A</color>
+    <color name="accent">#A855F7</color>
+    <color name="accent_dark">#7C3AED</color>
+    <color name="accent_cyan">#22D3EE</color>
+    <color name="accent_lime">#A3E635</color>
+    <color name="text_primary">#F5F3FF</color>
+    <color name="text_secondary">#B9B1D4</color>
+    <color name="text_muted">#7E759B</color>
+    <color name="danger">#FB7185</color>
+    <color name="success">#34D399</color>
+    <color name="ic_launcher_bg">#0B0716</color>
+    <color name="notif_track">#1E1830</color>
+    <color name="badge_video_bg">#2A1650</color>
+    <color name="badge_audio_bg">#0B2A33</color>
+</resources>
