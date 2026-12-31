@@ -31,6 +31,10 @@
     <string name="btn_cancel">Kanselahin</string>
     <string name="preparing_engine">Inihahanda ang download...</string>
     <string name="processing_media">Pinoproseso ang media...</string>
+    <string name="processing_audio">Kinokonvert ang audio sa MP3...</string>
+    <string name="processing_video">Pinagsasama ang video at audio...</string>
+    <string name="progress_speed">%1$d%% • %2$s • ETA %3$s</string>
+    <string name="progress_speed_none">%1$d%% • %2$s</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>
     <string name="history_title">Mga kamakailang download</string>
@@ -67,6 +71,7 @@
     <string name="notif_channel_done">Mga resulta ng download</string>
     <string name="notif_preparing">Inihahanda...</string>
     <string name="notif_progress">%1$d%% • %2$s</string>
+    <string name="notif_progress_speed">%1$d%% • %2$s • %3$s</string>
     <string name="notif_downloading">Nagda-download ng %1$s</string>
     <string name="notif_done_title">Tapos na ang download</string>
     <string name="notif_done_text">Naka-save sa Download/LIGHT Fetch</string>

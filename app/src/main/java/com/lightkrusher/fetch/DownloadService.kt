@@ -28,7 +28,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 class DownloadService : Service() {
 
     interface Listener {
-        fun onProgress(progress: Int, etaSeconds: Long, preparing: Boolean)
+        fun onProgress(progress: Int, etaSeconds: Long, speedBytesPerSec: Long, stage: Int)
         fun onFinished(success: Boolean, path: String?, error: String?, canceled: Boolean)
     }
 
@@ -133,12 +133,41 @@ class DownloadService : Service() {
             }
             val outDir = Engine.outputDir(this)
             val request = Engine.buildDownloadRequest(currentUrl, outDir, mode, quality)
-            val response = YoutubeDL.getInstance().execute(request, activeProcessId) { progress, eta, _ ->
+            var speed = 0L
+            var lastStage = STAGE_PREPARING
+            var postProcessing = false
+            val response = YoutubeDL.getInstance().execute(request, activeProcessId) { progress, eta, line ->
                 val now = System.currentTimeMillis()
                 val pct = progress.toInt().coerceIn(0, 100)
-                if (now - lastNotifyTime >= 400 || pct >= 100) {
+                SPEED_REGEX.find(line)?.let { m ->
+                    val value = m.groupValues[1].toDoubleOrNull() ?: 0.0
+                    val unit = when (m.groupValues[2]) {
+                        "KiB", "KB" -> 1024.0
+                        "MiB", "MB" -> 1048576.0
+                        else -> 1073741824.0
+                    }
+                    speed = (value * unit).toLong()
+                }
+                if (!postProcessing && (
+                        line.contains("[ExtractAudio]") ||
+                        line.contains("[Merger]") ||
+                        line.contains("[VideoConvertor]") ||
+                        line.contains("[Fixup") ||
+                        line.contains("[MoveFiles]")
+                    )
+                ) {
+                    postProcessing = true
+                }
+                val stage = when {
+                    postProcessing -> if (mode == Engine.MODE_AUDIO) STAGE_PROCESSING_AUDIO else STAGE_PROCESSING_VIDEO
+                    pct > 0 || speed > 0 -> STAGE_DOWNLOADING
+                    else -> STAGE_PREPARING
+                }
+                val stageChanged = stage >= STAGE_PROCESSING_AUDIO && stage != lastStage
+                if (now - lastNotifyTime >= 400 || stageChanged) {
                     lastNotifyTime = now
-                    publishProgress(pct, eta)
+                    lastStage = stage
+                    publishProgress(pct, eta, speed, stage)
                 }
             }
             if (cancelRequested) {
@@ -207,12 +236,21 @@ class DownloadService : Service() {
         stopSelf()
     }
 
-    private fun publishProgress(pct: Int, etaSec: Long) {
-        val indeterminate = pct <= 0
-        val text = if (indeterminate) {
-            getString(R.string.notif_preparing)
-        } else {
-            getString(R.string.notif_progress, pct, Engine.formatEta(etaSec))
+    private fun publishProgress(pct: Int, etaSec: Long, speedBytesPerSec: Long, stage: Int) {
+        val processing = stage >= STAGE_PROCESSING_AUDIO
+        val indeterminate = pct <= 0 || processing
+        val speedText = Engine.formatSpeed(speedBytesPerSec)
+        val text = when {
+            stage == STAGE_PROCESSING_AUDIO -> getString(R.string.processing_audio)
+            stage == STAGE_PROCESSING_VIDEO -> getString(R.string.processing_video)
+            pct <= 0 -> getString(R.string.notif_preparing)
+            speedText.isNotEmpty() -> getString(
+                R.string.notif_progress_speed,
+                pct,
+                speedText,
+                Engine.formatEta(etaSec)
+            )
+            else -> getString(R.string.notif_progress, pct, Engine.formatEta(etaSec))
         }
         runCatching {
             notifManager?.notify(
@@ -222,7 +260,7 @@ class DownloadService : Service() {
         }
         val listeners = listenersSet.toList()
         mainHandler.post {
-            for (l in listeners) l.onProgress(pct, etaSec, false)
+            for (l in listeners) l.onProgress(pct, etaSec, speedBytesPerSec, stage)
         }
     }
 
@@ -371,10 +409,15 @@ class DownloadService : Service() {
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_MODE = "extra_mode"
         const val EXTRA_QUALITY = "extra_quality"
+        const val STAGE_PREPARING = 0
+        const val STAGE_DOWNLOADING = 1
+        const val STAGE_PROCESSING_AUDIO = 2
+        const val STAGE_PROCESSING_VIDEO = 3
         private const val CHANNEL_PROGRESS = "fetch_progress"
         private const val CHANNEL_DONE = "fetch_done"
         private const val NOTIF_PROGRESS = 2001
         private const val NOTIF_RESULT = 2002
+        private val SPEED_REGEX = Regex("""at\s+([0-9.]+)\s*(KiB|MiB|GiB|KB|MB|GB)/s""")
 
         @Volatile
         var isRunning = false

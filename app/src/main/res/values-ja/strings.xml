@@ -31,6 +31,10 @@
     <string name="btn_cancel">キャンセル</string>
     <string name="preparing_engine">ダウンロードを準備中...</string>
     <string name="processing_media">メディアを処理中...</string>
+    <string name="processing_audio">音声を MP3 に変換中...</string>
+    <string name="processing_video">動画と音声を結合中...</string>
+    <string name="progress_speed">%1$d%% • %2$s • ETA %3$s</string>
+    <string name="progress_speed_none">%1$d%% • %2$s</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>
     <string name="history_title">最近のダウンロード</string>
@@ -67,6 +71,7 @@
     <string name="notif_channel_done">ダウンロード結果</string>
     <string name="notif_preparing">準備中...</string>
     <string name="notif_progress">%1$d%% • %2$s</string>
+    <string name="notif_progress_speed">%1$d%% • %2$s • %3$s</string>
     <string name="notif_downloading">%1$s をダウンロード中</string>
     <string name="notif_done_title">ダウンロード完了</string>
     <string name="notif_done_text">Download/LIGHT Fetch に保存しました</string>

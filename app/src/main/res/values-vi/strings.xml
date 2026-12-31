@@ -31,6 +31,10 @@
     <string name="btn_cancel">Hủy</string>
     <string name="preparing_engine">Đang chuẩn bị tải xuống...</string>
     <string name="processing_media">Đang xử lý media...</string>
+    <string name="processing_audio">Đang chuyển đổi âm thanh sang MP3...</string>
+    <string name="processing_video">Đang ghép video và âm thanh...</string>
+    <string name="progress_speed">%1$d%% • %2$s • ETA %3$s</string>
+    <string name="progress_speed_none">%1$d%% • %2$s</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>
     <string name="history_title">Tải xuống gần đây</string>
@@ -67,6 +71,7 @@
     <string name="notif_channel_done">Kết quả tải xuống</string>
     <string name="notif_preparing">Đang chuẩn bị...</string>
     <string name="notif_progress">%1$d%% • %2$s</string>
+    <string name="notif_progress_speed">%1$d%% • %2$s • %3$s</string>
     <string name="notif_downloading">Đang tải %1$s</string>
     <string name="notif_done_title">Tải xuống hoàn tất</string>
     <string name="notif_done_text">Đã lưu vào Download/LIGHT Fetch</string>

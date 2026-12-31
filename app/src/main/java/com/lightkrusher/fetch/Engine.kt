@@ -156,6 +156,15 @@ object Engine {
         }
     }
 
+    fun formatSpeed(bytesPerSec: Long): String {
+        if (bytesPerSec <= 0) return ""
+        return if (bytesPerSec >= 1024L * 1024L) {
+            String.format(Locale.US, "%.1f MB/s", bytesPerSec / 1048576.0)
+        } else {
+            String.format(Locale.US, "%d KB/s", maxOf(1L, bytesPerSec / 1024L))
+        }
+    }
+
     fun formatEta(sec: Long): String {
         if (sec <= 0) return "--:--"
         val h = sec / 3600

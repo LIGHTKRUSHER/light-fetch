@@ -31,6 +31,10 @@
     <string name="btn_cancel">Cancel</string>
     <string name="preparing_engine">Preparing download...</string>
     <string name="processing_media">Processing media...</string>
+    <string name="processing_audio">Converting audio to MP3...</string>
+    <string name="processing_video">Merging video and audio...</string>
+    <string name="progress_speed">%1$d%% • %2$s • ETA %3$s</string>
+    <string name="progress_speed_none">%1$d%% • %2$s</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>
     <string name="history_title">Recent downloads</string>
@@ -67,6 +71,7 @@
     <string name="notif_channel_done">Download results</string>
     <string name="notif_preparing">Preparing...</string>
     <string name="notif_progress">%1$d%% • %2$s</string>
+    <string name="notif_progress_speed">%1$d%% • %2$s • %3$s</string>
     <string name="notif_downloading">Downloading %1$s</string>
     <string name="notif_done_title">Download finished</string>
     <string name="notif_done_text">Saved to Download/LIGHT Fetch</string>

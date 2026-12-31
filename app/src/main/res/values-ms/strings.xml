@@ -31,6 +31,10 @@
     <string name="btn_cancel">Batal</string>
     <string name="preparing_engine">Menyediakan muat turun...</string>
     <string name="processing_media">Memproses media...</string>
+    <string name="processing_audio">Menukar audio ke MP3...</string>
+    <string name="processing_video">Menggabungkan video dan audio...</string>
+    <string name="progress_speed">%1$d%% • %2$s • ETA %3$s</string>
+    <string name="progress_speed_none">%1$d%% • %2$s</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>
     <string name="history_title">Muat turun terkini</string>
@@ -67,6 +71,7 @@
     <string name="notif_channel_done">Keputusan muat turun</string>
     <string name="notif_preparing">Menyediakan...</string>
     <string name="notif_progress">%1$d%% • %2$s</string>
+    <string name="notif_progress_speed">%1$d%% • %2$s • %3$s</string>
     <string name="notif_downloading">Memuat turun %1$s</string>
     <string name="notif_done_title">Muat turun selesai</string>
     <string name="notif_done_text">Disimpan ke Download/LIGHT Fetch</string>

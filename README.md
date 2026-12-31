@@ -7,7 +7,7 @@ Universal all-in-one Android video & music downloader. Paste or share a link, pi
 - Paste any supported link (or share it from another app) to fetch media info: title, creator, duration, and thumbnail.
 - Download video as MP4 in Best, 1080p, 720p, or 480p quality.
 - Extract audio as MP3 in 320, 192, or 128 kbps quality.
-- Live download progress with percentage, ETA, and a Cancel button.
+- Live download progress with percentage, download speed, ETA, and clear status while converting audio to MP3 or merging video, plus a Cancel button.
 - Foreground service keeps downloads running in the background with progress, finished, and failed notifications (original app icon as large icon).
 - Local download history (last 30 items) with Open, Share, and Remove actions, saved to `Download/LIGHT Fetch`.
 - Built-in yt-dlp engine with an in-app "Update yt-dlp" button so the extractor stays current when sites change.

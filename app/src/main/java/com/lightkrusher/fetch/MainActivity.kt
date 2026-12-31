@@ -97,18 +97,39 @@ class MainActivity : AppCompatActivity() {
         }
 
     private val downloadListener = object : DownloadService.Listener {
-        override fun onProgress(progress: Int, etaSeconds: Long, preparing: Boolean) {
+        override fun onProgress(
+            progress: Int,
+            etaSeconds: Long,
+            speedBytesPerSec: Long,
+            stage: Int
+        ) {
             val pct = progress.coerceIn(0, 100)
             progressBar.progress = pct
-            tvProgressStatus.text = when {
-                pct <= 0 -> getString(R.string.preparing_engine)
-                pct >= 100 -> getString(R.string.processing_media)
-                etaSeconds > 0 -> getString(
-                    R.string.progress_eta,
-                    pct,
-                    Engine.formatEta(etaSeconds)
-                )
-                else -> getString(R.string.progress_eta_none, pct)
+            tvProgressStatus.text = when (stage) {
+                DownloadService.STAGE_PROCESSING_AUDIO -> getString(R.string.processing_audio)
+                DownloadService.STAGE_PROCESSING_VIDEO -> getString(R.string.processing_video)
+                else -> {
+                    if (pct <= 0) {
+                        getString(R.string.preparing_engine)
+                    } else {
+                        val speed = Engine.formatSpeed(speedBytesPerSec)
+                        when {
+                            speed.isNotEmpty() && etaSeconds > 0 -> getString(
+                                R.string.progress_speed,
+                                pct,
+                                speed,
+                                Engine.formatEta(etaSeconds)
+                            )
+                            speed.isNotEmpty() -> getString(R.string.progress_speed_none, pct, speed)
+                            etaSeconds > 0 -> getString(
+                                R.string.progress_eta,
+                                pct,
+                                Engine.formatEta(etaSeconds)
+                            )
+                            else -> getString(R.string.progress_eta_none, pct)
+                        }
+                    }
+                }
             }
         }
 
