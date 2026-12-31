@@ -75,18 +75,23 @@ jobs:
           name: gradle-build-log
           path: gradle-build.log
 
-      - name: Rename APK with version
+      - name: Prepare APKs with version
         id: apk
         run: |
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
-          OUT="LIGHT-Fetch-v${VERSION}-release.apk"
           ls -lh app/build/outputs/apk/release/
-          cp app/build/outputs/apk/release/app-universal-release.apk "$OUT"
-          echo "file=$OUT" >> "$GITHUB_OUTPUT"
-          ls -lh "$OUT"
+          mkdir -p dist
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            SRC="app/build/outputs/apk/release/app-${abi}-release.apk"
+            if [ -f "$SRC" ]; then
+              cp "$SRC" "dist/LIGHT-Fetch-v${VERSION}-${abi}-release.apk"
+            fi
+          done
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/LIGHT-Fetch-v${VERSION}-universal-release.apk"
+          ls -lh dist/
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LIGHT-Fetch-Release-APK
-          path: ${{ steps.apk.outputs.file }}
+          name: LIGHT-Fetch-Release-APKs
+          path: dist/*.apk
