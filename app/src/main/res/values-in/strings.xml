@@ -84,4 +84,14 @@
     <string name="howto_title">Cara Kerja &amp; Petunjuk Pemakaian</string>
     <string name="howto_steps">1. Tempel atau bagikan tautan video/musik.\n2. Ketuk Cek tautan, lalu pilih Video atau Audio dan kualitasnya.\n3. Ketuk Unduh dan pantau progresnya; file tersimpan di Download/LIGHT Fetch.</string>
     <string name="howto_note">Cara kerja: yt-dlp dan ffmpeg berjalan lokal di perangkat untuk mengambil info, mengunduh, dan mengonversi media. Butuh koneksi internet; hanya mendukung tautan publik yang berhak Anda simpan. File besar butuh waktu tergantung kecepatan jaringan, dan audio panjang butuh waktu tambahan untuk konversi.</string>
+    <string name="fetch_sniffing">Memindai halaman untuk mencari media...</string>
+    <string name="error_unsupported">Situs ini belum didukung engine</string>
+    <string name="error_login">Link ini butuh sesi login atau verifikasi</string>
+    <string name="error_not_found">Konten tidak ditemukan atau sudah dihapus</string>
+    <string name="error_blocked">Situs menolak permintaan (403)</string>
+    <string name="error_geo">Konten ini diblokir di wilayah Anda</string>
+    <string name="error_drm">Konten ini dilindungi (DRM) dan tidak bisa diunduh</string>
+    <string name="error_network">Kesalahan jaringan atau timeout</string>
+    <string name="error_extract">Halaman tidak bisa dibaca (tampilan situs mungkin berubah)</string>
+    <string name="error_format">Kualitas/format yang diminta tidak tersedia</string>
 </resources>

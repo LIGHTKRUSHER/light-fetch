@@ -84,4 +84,14 @@
     <string name="howto_title">Cách hoạt động &amp; Hướng dẫn sử dụng</string>
     <string name="howto_steps">1. Dán hoặc chia sẻ liên kết video/nhạc.\n2. Nhấn Kiểm tra liên kết, sau đó chọn Video hoặc Audio và chất lượng.\n3. Nhấn Tải xuống và theo dõi tiến trình; tệp được lưu vào Download/LIGHT Fetch.</string>
     <string name="howto_note">Cách hoạt động: yt-dlp và ffmpeg chạy cục bộ trên thiết bị để lấy thông tin, tải xuống và chuyển đổi media. Cần kết nối internet; chỉ hỗ trợ liên kết công khai mà bạn có quyền lưu. Tệp lớn mất thời gian tùy tốc độ mạng, và âm thanh dài cần thêm thời gian để chuyển đổi.</string>
+    <string name="fetch_sniffing">Đang quét trang để tìm media...</string>
+    <string name="error_unsupported">Trang này chưa được engine hỗ trợ</string>
+    <string name="error_login">Liên kết này cần phiên đăng nhập hoặc xác minh</string>
+    <string name="error_not_found">Không tìm thấy nội dung hoặc đã bị xóa</string>
+    <string name="error_blocked">Trang đã từ chối yêu cầu (403)</string>
+    <string name="error_geo">Nội dung này bị chặn ở khu vực của bạn</string>
+    <string name="error_drm">Nội dung này được bảo vệ (DRM) và không thể tải xuống</string>
+    <string name="error_network">Lỗi mạng hoặc quá thời gian</string>
+    <string name="error_extract">Không thể đọc trang này (bố cục trang có thể đã thay đổi)</string>
+    <string name="error_format">Chất lượng/định dạng yêu cầu không khả dụng</string>
 </resources>

@@ -84,4 +84,14 @@
     <string name="howto_title">仕組みと使い方</string>
     <string name="howto_steps">1. 動画・音楽のリンクを貼り付けるか共有します。\n2. 「リンクを確認」をタップし、動画または音声と画質を選びます。\n3. 「ダウンロード」をタップして進行状況を確認します。ファイルは Download/LIGHT Fetch に保存されます。</string>
     <string name="howto_note">仕組み：yt-dlp と ffmpeg が端末上で動作し、情報取得・ダウンロード・変換を行います。インターネット接続が必要で、保存する権利のある公開リンクのみ対応します。大きなファイルは回線速度により時間がかかり、長い音声は変換に追加の時間が必要です。</string>
+    <string name="fetch_sniffing">ページ内のメディアを検索中...</string>
+    <string name="error_unsupported">このサイトはまだエンジンに対応していません</string>
+    <string name="error_login">このリンクにはログインまたは認証済みセッションが必要です</string>
+    <string name="error_not_found">コンテンツが見つからないか、削除されています</string>
+    <string name="error_blocked">サイトがリクエストを拒否しました (403)</string>
+    <string name="error_geo">このコンテンツはお住まいの地域でブロックされています</string>
+    <string name="error_drm">このコンテンツは保護 (DRM) されているためダウンロードできません</string>
+    <string name="error_network">ネットワークエラーまたはタイムアウト</string>
+    <string name="error_extract">このページを読み込めませんでした（サイトのレイアウトが変わった可能性があります）</string>
+    <string name="error_format">要求された画質/形式は利用できません</string>
 </resources>

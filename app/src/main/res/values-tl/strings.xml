@@ -84,4 +84,14 @@
     <string name="howto_title">Paano Ito Gumagana at Paano Gamitin</string>
     <string name="howto_steps">1. I-paste o i-share ang link ng video/musika.\n2. I-tap ang Suriin ang link, pagkatapos piliin ang Video o Audio at ang kalidad.\n3. I-tap ang I-download at panoorin ang progreso; naka-save ang mga file sa Download/LIGHT Fetch.</string>
     <string name="howto_note">Paano gumagana: ang yt-dlp at ffmpeg ay tumatakbo nang lokal sa device upang kunin ang impormasyon, mag-download, at mag-convert ng media. Kailangan ng koneksyon sa internet; sinusuportahan lamang ang mga pampublikong link na may karapatan kang i-save. Ang malalaking file ay tumatagal depende sa bilis ng network, at ang mahabang audio ay nangangailangan ng dagdag na oras para mag-convert.</string>
+    <string name="fetch_sniffing">Sinisiyasat ang pahina para sa media...</string>
+    <string name="error_unsupported">Hindi pa sinusuportahan ng engine ang site na ito</string>
+    <string name="error_login">Kailangan ng naka-log in o verified na session ang link na ito</string>
+    <string name="error_not_found">Hindi makita ang nilalaman o tinanggal na</string>
+    <string name="error_blocked">Tinanggihan ng site ang kahilingan (403)</string>
+    <string name="error_geo">Naka-block ang nilalamang ito sa iyong rehiyon</string>
+    <string name="error_drm">Protektado ang nilalamang ito (DRM) at hindi ma-download</string>
+    <string name="error_network">May error sa network o nag-timeout</string>
+    <string name="error_extract">Hindi mabasa ang pahinang ito (maaaring nagbago ang layout ng site)</string>
+    <string name="error_format">Hindi available ang hiniling na kalidad/format</string>
 </resources>

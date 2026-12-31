@@ -84,4 +84,14 @@
     <string name="howto_title">Cara Kerja &amp; Panduan Penggunaan</string>
     <string name="howto_steps">1. Tampal atau kongsi pautan video/muzik.\n2. Ketik Semak pautan, kemudian pilih Video atau Audio dan kualitinya.\n3. Ketik Muat turun dan pantau kemajuan; fail disimpan di Download/LIGHT Fetch.</string>
     <string name="howto_note">Cara kerja: yt-dlp dan ffmpeg berjalan setempat pada peranti untuk mengambil maklumat, memuat turun dan menukar media. Memerlukan sambungan internet; hanya menyokong pautan awam yang anda berhak simpan. Fail besar mengambil masa bergantung pada kelajuan rangkaian, dan audio panjang memerlukan masa tambahan untuk penukaran.</string>
+    <string name="fetch_sniffing">Mengimbas halaman untuk mencari media...</string>
+    <string name="error_unsupported">Laman ini belum disokong oleh enjin</string>
+    <string name="error_login">Pautan ini memerlukan sesi log masuk atau pengesahan</string>
+    <string name="error_not_found">Kandungan tidak ditemui atau telah dipadam</string>
+    <string name="error_blocked">Laman menolak permintaan (403)</string>
+    <string name="error_geo">Kandungan ini disekat di wilayah anda</string>
+    <string name="error_drm">Kandungan ini dilindungi (DRM) dan tidak boleh dimuat turun</string>
+    <string name="error_network">Ralat rangkaian atau tamat masa</string>
+    <string name="error_extract">Tidak dapat membaca halaman ini (susun atur laman mungkin telah berubah)</string>
+    <string name="error_format">Kualiti/format yang diminta tidak tersedia</string>
 </resources>

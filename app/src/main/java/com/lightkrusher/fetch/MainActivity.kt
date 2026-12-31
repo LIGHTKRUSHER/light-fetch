@@ -1,6 +1,7 @@
 package com.lightkrusher.fetch
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,8 +10,16 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -23,8 +32,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil.load
 import com.yausername.youtubedl_android.YoutubeDL
+import org.json.JSONArray
+import org.json.JSONTokener
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : AppCompatActivity() {
 
@@ -66,6 +79,8 @@ class MainActivity : AppCompatActivity() {
     private var videoQuality: String = Engine.QUALITY_BEST
     private var audioQuality: String = "320"
     private var updatingEngine = false
+    private var sniffWebView: WebView? = null
+    private var sniffHandler: Handler? = null
 
     private data class MediaInfo(
         val title: String,
@@ -73,7 +88,9 @@ class MainActivity : AppCompatActivity() {
         val duration: Long,
         val thumbnail: String,
         val extractor: String,
-        val sourceUrl: String
+        val sourceUrl: String,
+        val referer: String? = null,
+        val pageUrl: String? = null
     )
 
     private val notificationPermissionLauncher =
@@ -182,6 +199,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        cancelSniffer()
         DownloadService.removeListener(downloadListener)
         super.onDestroy()
     }
@@ -243,10 +261,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun extractUrl(text: String): String? {
-        val match = Regex("https?://[^\\s]+").find(text) ?: return null
-        return match.value.trimEnd('.', ',', ')', ']', ';', '"', '\'')
-    }
+    private fun extractUrl(text: String): String? = LinkUtils.extractUrl(text)
 
     // ---------------- Click handlers ----------------
 
@@ -311,27 +326,7 @@ class MainActivity : AppCompatActivity() {
         etUrl.setText("")
     }
 
-    private fun normalizeUrl(raw: String): String? {
-        val s = raw.trim()
-        if (s.isEmpty()) return null
-        val candidate = when {
-            s.startsWith("http://", true) || s.startsWith("https://", true) -> s
-            !s.contains(" ") && s.contains(".") -> "https://$s"
-            else -> s
-        }
-        return try {
-            val uri = Uri.parse(candidate)
-            val scheme = uri.scheme?.lowercase(Locale.US)
-            val host = uri.host
-            if ((scheme == "http" || scheme == "https") && !host.isNullOrBlank() && !host.contains(" ")) {
-                candidate
-            } else {
-                null
-            }
-        } catch (_: Throwable) {
-            null
-        }
-    }
+    private fun normalizeUrl(raw: String): String? = LinkUtils.normalizeUrl(raw)
 
     // ---------------- Mode + quality ----------------
 
@@ -417,6 +412,7 @@ class MainActivity : AppCompatActivity() {
         etUrl.setText(url)
         fetchToken++
         val token = fetchToken
+        cancelSniffer()
         fetching = true
         mediaInfo = null
         llInfoCard.visibility = View.GONE
@@ -428,40 +424,227 @@ class MainActivity : AppCompatActivity() {
         ivThumb.setImageDrawable(null)
 
         Thread {
-            val result = runCatching {
+            try {
                 Engine.ensureInit(applicationContext)
-                val req = Engine.buildInfoRequest(url)
-                val info = YoutubeDL.getInstance().getInfo(req)
-                val title = info.title?.takeIf { it.isNotBlank() }
-                    ?: info.fulltitle?.takeIf { it.isNotBlank() }
-                    ?: url
-                MediaInfo(
-                    title = title,
-                    uploader = info.uploader.orEmpty(),
-                    duration = info.duration.toLong(),
-                    thumbnail = info.thumbnail.orEmpty(),
-                    extractor = info.extractorKey?.takeIf { it.isNotBlank() }
-                        ?: info.extractor.orEmpty(),
-                    sourceUrl = url
-                )
-            }
-            runOnUiThread {
-                if (isFinishing || isDestroyed || token != fetchToken) return@runOnUiThread
-                fetching = false
-                btnFetch.isEnabled = true
-                btnFetch.alpha = 1f
-                pbFetch.visibility = View.GONE
-                result.onSuccess { info ->
-                    mediaInfo = info
-                    llFetchStatus.visibility = View.GONE
-                    bindInfo(info)
-                }.onFailure { err ->
-                    llInfoCard.visibility = View.GONE
-                    tvFetchStatus.text =
-                        getString(R.string.fetch_error_detail, shortError(err))
+                val finalUrl = runCatching { LinkUtils.resolveFinalUrl(url) }.getOrDefault(url)
+                if (finalUrl != url) {
+                    runOnUiThread {
+                        if (!isFinishing && token == fetchToken) etUrl.setText(finalUrl)
+                    }
                 }
+                var lastError: Throwable? = null
+
+                // 1) Direct yt-dlp extraction
+                val direct = fetchInfoOnce(finalUrl, null)
+                if (direct.isSuccess) {
+                    finishFetchSuccess(token, direct.getOrThrow().copy(pageUrl = finalUrl))
+                    return@Thread
+                }
+                lastError = direct.exceptionOrNull()
+
+                // 2) Static HTML fallback (og:video, <video>, m3u8/mp4 in page source)
+                val pageMedia = runCatching { LinkUtils.resolveMediaFromPage(finalUrl) }
+                    .getOrDefault(emptyList())
+                for (cand in pageMedia) {
+                    val r = fetchInfoOnce(cand.url, cand.referer)
+                    if (r.isSuccess) {
+                        finishFetchSuccess(token, r.getOrThrow().copy(pageUrl = finalUrl))
+                        return@Thread
+                    }
+                    lastError = r.exceptionOrNull() ?: lastError
+                }
+
+                // 3) Hidden WebView sniffer for JS-rendered pages
+                val sniffError = lastError
+                runOnUiThread {
+                    if (isFinishing || isDestroyed || token != fetchToken) return@runOnUiThread
+                    tvFetchStatus.text = getString(R.string.fetch_sniffing)
+                    startSniffer(finalUrl, token, sniffError)
+                }
+            } catch (e: Throwable) {
+                finishFetchFailure(token, e)
             }
         }.apply { name = "fetch-info" }.start()
+    }
+
+    private fun fetchInfoOnce(url: String, referer: String?): Result<MediaInfo> = runCatching {
+        val info = YoutubeDL.getInstance().getInfo(Engine.buildInfoRequest(url, referer))
+        MediaInfo(
+            title = info.title?.takeIf { it.isNotBlank() }
+                ?: info.fulltitle?.takeIf { it.isNotBlank() }
+                ?: url,
+            uploader = info.uploader.orEmpty(),
+            duration = info.duration.toLong(),
+            thumbnail = info.thumbnail.orEmpty(),
+            extractor = info.extractorKey?.takeIf { it.isNotBlank() }
+                ?: info.extractor.orEmpty(),
+            sourceUrl = url,
+            referer = referer
+        )
+    }
+
+    private fun finishFetchSuccess(token: Int, info: MediaInfo) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed || token != fetchToken) return@runOnUiThread
+            fetching = false
+            btnFetch.isEnabled = true
+            btnFetch.alpha = 1f
+            pbFetch.visibility = View.GONE
+            mediaInfo = info
+            llFetchStatus.visibility = View.GONE
+            bindInfo(info)
+        }
+    }
+
+    private fun finishFetchFailure(token: Int, err: Throwable?) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed || token != fetchToken) return@runOnUiThread
+            fetching = false
+            btnFetch.isEnabled = true
+            btnFetch.alpha = 1f
+            pbFetch.visibility = View.GONE
+            llFetchStatus.visibility = View.VISIBLE
+            llInfoCard.visibility = View.GONE
+            tvFetchStatus.text = getString(R.string.fetch_error_detail, friendlyError(err))
+        }
+    }
+
+    private val sniffJs = """(function(){try{var out=[];var add=function(u){if(u&&typeof u==='string')out.push(u)};document.querySelectorAll('video,audio').forEach(function(v){add(v.currentSrc);add(v.src);v.querySelectorAll('source').forEach(function(s){add(s.src)})});document.querySelectorAll('meta[property="og:video"],meta[property="og:video:url"],meta[property="og:video:secure_url"],meta[property="og:audio"],meta[property="og:audio:url"],meta[name="twitter:player:stream"]').forEach(function(m){add(m.content)});if(performance.getEntriesByType){performance.getEntriesByType('resource').forEach(function(r){add(r.name)})}return JSON.stringify(out.slice(-40))}catch(e){return '[]'}})()"""
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun startSniffer(pageUrl: String, token: Int, lastError: Throwable?) {
+        cancelSniffer()
+        val handler = Handler(Looper.getMainLooper())
+        sniffHandler = handler
+        val finished = AtomicBoolean(false)
+        val candidates = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+        val web = WebView(this)
+        sniffWebView = web
+        web.setBackgroundColor(0x00000000)
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = true
+            userAgentString = LinkUtils.CHROME_UA
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        }
+
+        fun addCandidate(raw: String?) {
+            val rawUrl = raw ?: return
+            val cleaned = LinkUtils.cleanCandidate(rawUrl) ?: return
+            if (!LinkUtils.looksLikeMediaUrl(cleaned)) return
+            synchronized(candidates) {
+                if (candidates.size < 12 && !candidates.contains(cleaned)) candidates.add(cleaned)
+            }
+        }
+
+        fun finishWith(list: List<String>) {
+            if (!finished.compareAndSet(false, true)) return
+            cancelSniffer()
+            if (token != fetchToken) return
+            tvFetchStatus.text = getString(R.string.fetching_info)
+            Thread {
+                var ok: MediaInfo? = null
+                for (cand in list.take(6)) {
+                    val r = fetchInfoOnce(cand, pageUrl)
+                    if (r.isSuccess) {
+                        ok = r.getOrThrow().copy(pageUrl = pageUrl)
+                        break
+                    }
+                }
+                val found = ok
+                if (found != null) finishFetchSuccess(token, found)
+                else finishFetchFailure(token, lastError)
+            }.apply { name = "fetch-info-sniff" }.start()
+        }
+
+        fun finishEmpty() {
+            if (!finished.compareAndSet(false, true)) return
+            cancelSniffer()
+            finishFetchFailure(token, lastError)
+        }
+
+        fun collectFromJs(result: String?) {
+            parseJsUrls(result).forEach { addCandidate(it) }
+        }
+
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val u = request?.url?.toString() ?: return null
+                if (LinkUtils.looksLikeMediaUrl(u)) {
+                    addCandidate(u)
+                    // Block the huge media stream inside the hidden WebView.
+                    return WebResourceResponse(
+                        "text/plain",
+                        "utf-8",
+                        ByteArrayInputStream(ByteArray(0))
+                    )
+                }
+                return null
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                view?.evaluateJavascript(sniffJs) { result -> collectFromJs(result) }
+            }
+        }
+
+        val root = findViewById<ViewGroup>(android.R.id.content)
+        root.addView(web, ViewGroup.LayoutParams(1, 1))
+
+        fun poll() {
+            if (finished.get() || token != fetchToken || sniffWebView == null) return
+            val list = synchronized(candidates) { candidates.toList() }
+            if (list.isNotEmpty()) {
+                finishWith(list)
+                return
+            }
+            web.evaluateJavascript(sniffJs) { result -> collectFromJs(result) }
+            handler.postDelayed({
+                if (finished.get()) return@postDelayed
+                val now = synchronized(candidates) { candidates.toList() }
+                if (now.isNotEmpty()) finishWith(now) else poll()
+            }, 750)
+        }
+
+        handler.postDelayed({
+            if (!finished.get()) runCatching { web.loadUrl(pageUrl) }
+        }, 50)
+        handler.postDelayed({ poll() }, 1200)
+        handler.postDelayed({
+            if (!finished.get()) {
+                val now = synchronized(candidates) { candidates.toList() }
+                if (now.isNotEmpty()) finishWith(now) else finishEmpty()
+            }
+        }, 15000)
+    }
+
+    private fun parseJsUrls(result: String?): List<String> {
+        if (result.isNullOrBlank() || result == "null") return emptyList()
+        return runCatching {
+            val raw = JSONTokener(result).nextValue() as? String ?: return emptyList()
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                arr.optString(i).takeIf { it.isNotBlank() }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun cancelSniffer() {
+        sniffHandler?.removeCallbacksAndMessages(null)
+        sniffHandler = null
+        val web = sniffWebView
+        sniffWebView = null
+        if (web != null) {
+            runCatching { web.stopLoading() }
+            runCatching { (web.parent as? ViewGroup)?.removeView(web) }
+            runCatching { web.destroy() }
+        }
     }
 
     private fun bindInfo(info: MediaInfo) {
@@ -482,6 +665,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun friendlyError(err: Throwable?): String {
+        val raw = err?.message.orEmpty()
+        val s = raw.lowercase(Locale.US)
+        return when {
+            s.isBlank() -> getString(R.string.error_unknown)
+            s.contains("unsupported url") || s.contains("no suitable extractor") ||
+                s.contains("is not a valid url") -> getString(R.string.error_unsupported)
+            s.contains("requested format") -> getString(R.string.error_format)
+            s.contains("sign in") || s.contains("login") || s.contains("logged in") ||
+                s.contains("cookies") || s.contains("authorization failed") ||
+                s.contains("age") || s.contains("verify") -> getString(R.string.error_login)
+            s.contains("404") || s.contains("not found") || s.contains("does not exist") ||
+                s.contains("removed") || s.contains("unavailable") -> getString(R.string.error_not_found)
+            s.contains("403") || s.contains("forbidden") || s.contains("blocked") ||
+                s.contains("429") -> getString(R.string.error_blocked)
+            s.contains("geo") || s.contains("not available in your country") ||
+                s.contains("region") -> getString(R.string.error_geo)
+            s.contains("drm") || s.contains("protected") -> getString(R.string.error_drm)
+            s.contains("timed out") || s.contains("timeout") || s.contains("connection") ||
+                s.contains("network") || s.contains("unable to download webpage") ||
+                s.contains("resolve host") -> getString(R.string.error_network)
+            s.contains("unable to extract") || s.contains("failed to parse") ->
+                getString(R.string.error_extract)
+            else -> shortError(err ?: Throwable())
+        }
+    }
+
     private fun shortError(err: Throwable): String {
         val raw = err.message?.takeIf { it.isNotBlank() } ?: return getString(R.string.error_unknown)
         val line = raw.lines().map { it.trim() }.firstOrNull { it.isNotEmpty() }
@@ -492,7 +702,14 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Download ----------------
 
     private fun onDownloadClicked() {
-        val url = normalizeUrl(etUrl.text.toString())
+        val typed = normalizeUrl(etUrl.text.toString())
+        val info = mediaInfo
+        val url = when {
+            info != null && typed != null && (typed == info.sourceUrl || typed == info.pageUrl) ->
+                info.sourceUrl
+            typed != null -> typed
+            else -> null
+        }
         if (url == null) {
             toast(R.string.toast_invalid_url)
             return
@@ -517,11 +734,11 @@ class MainActivity : AppCompatActivity() {
             toast(R.string.toast_busy)
             return
         }
-        val title = mediaInfo?.takeIf { it.sourceUrl == url }?.title?.takeIf { it.isNotBlank() }
-            ?: url
+        val info = mediaInfo?.takeIf { it.sourceUrl == url }
+        val title = info?.title?.takeIf { it.isNotBlank() } ?: url
         val quality = if (mode == Engine.MODE_AUDIO) audioQuality else videoQuality
         showProgressUi(title)
-        DownloadService.start(this, url, title, mode, quality)
+        DownloadService.start(this, url, title, mode, quality, info?.referer)
         toast(R.string.toast_started)
     }
 

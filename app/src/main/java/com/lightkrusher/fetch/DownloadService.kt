@@ -43,6 +43,7 @@ class DownloadService : Service() {
     private var cancelRequested = false
     private var currentTitle = ""
     private var currentUrl = ""
+    private var currentReferer: String? = null
     private var activeProcessId = ""
     private var lastNotifyTime = 0L
 
@@ -62,11 +63,12 @@ class DownloadService : Service() {
                 val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
                 val mode = intent.getStringExtra(EXTRA_MODE) ?: Engine.MODE_VIDEO
                 val quality = intent.getStringExtra(EXTRA_QUALITY) ?: Engine.QUALITY_BEST
+                val referer = intent.getStringExtra(EXTRA_REFERER)
                 if (url.isBlank() || downloading) {
                     if (!downloading) stopSelf()
                     return START_NOT_STICKY
                 }
-                startDownload(url, title, mode, quality)
+                startDownload(url, title, mode, quality, referer)
             }
             else -> stopSelf()
         }
@@ -90,10 +92,11 @@ class DownloadService : Service() {
         nm.createNotificationChannel(doneChannel)
     }
 
-    private fun startDownload(url: String, title: String, mode: String, quality: String) {
+    private fun startDownload(url: String, title: String, mode: String, quality: String, referer: String?) {
         downloading = true
         cancelRequested = false
         currentUrl = url
+        currentReferer = referer
         currentTitle = title.ifBlank { url }
         activeProcessId = "fetch-" + System.currentTimeMillis()
         isRunning = true
@@ -132,7 +135,7 @@ class DownloadService : Service() {
                 return
             }
             val outDir = Engine.outputDir(this)
-            val request = Engine.buildDownloadRequest(currentUrl, outDir, mode, quality)
+            val request = Engine.buildDownloadRequest(currentUrl, outDir, mode, quality, currentReferer)
             var speed = 0L
             var lastStage = STAGE_PREPARING
             var postProcessing = false
@@ -424,6 +427,7 @@ class DownloadService : Service() {
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_MODE = "extra_mode"
         const val EXTRA_QUALITY = "extra_quality"
+        const val EXTRA_REFERER = "extra_referer"
         const val STAGE_PREPARING = 0
         const val STAGE_DOWNLOADING = 1
         const val STAGE_PROCESSING_AUDIO = 2
@@ -454,7 +458,14 @@ class DownloadService : Service() {
             listenersSet.remove(listener)
         }
 
-        fun start(context: Context, url: String, title: String, mode: String, quality: String) {
+        fun start(
+            context: Context,
+            url: String,
+            title: String,
+            mode: String,
+            quality: String,
+            referer: String? = null
+        ) {
             isRunning = true
             companionTitle = title
             val intent = Intent(context, DownloadService::class.java)
@@ -463,6 +474,7 @@ class DownloadService : Service() {
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_MODE, mode)
                 .putExtra(EXTRA_QUALITY, quality)
+            if (!referer.isNullOrBlank()) intent.putExtra(EXTRA_REFERER, referer)
             ContextCompat.startForegroundService(context, intent)
         }
 

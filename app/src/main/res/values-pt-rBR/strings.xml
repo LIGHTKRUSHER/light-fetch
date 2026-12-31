@@ -84,4 +84,14 @@
     <string name="howto_title">Como Funciona e Como Usar</string>
     <string name="howto_steps">1. Cole ou compartilhe um link de vídeo/música.\n2. Toque em Verificar link, depois escolha Vídeo ou Áudio e a qualidade.\n3. Toque em Baixar e acompanhe o progresso; os arquivos são salvos em Download/LIGHT Fetch.</string>
     <string name="howto_note">Como funciona: yt-dlp e ffmpeg rodam localmente no aparelho para obter informações, baixar e converter mídia. Requer conexão com a internet; só suporta links públicos que você tem direito de salvar. Arquivos grandes levam tempo conforme a velocidade da rede, e áudios longos precisam de tempo extra para converter.</string>
+    <string name="fetch_sniffing">Procurando mídia na página...</string>
+    <string name="error_unsupported">Este site ainda não é suportado pelo mecanismo</string>
+    <string name="error_login">Este link precisa de uma sessão conectada ou verificada</string>
+    <string name="error_not_found">Conteúdo não encontrado ou removido</string>
+    <string name="error_blocked">O site recusou a solicitação (403)</string>
+    <string name="error_geo">Este conteúdo está bloqueado na sua região</string>
+    <string name="error_drm">Este conteúdo é protegido (DRM) e não pode ser baixado</string>
+    <string name="error_network">Erro de rede ou tempo esgotado</string>
+    <string name="error_extract">Não foi possível ler esta página (o layout do site pode ter mudado)</string>
+    <string name="error_format">A qualidade/formato solicitado não está disponível</string>
 </resources>

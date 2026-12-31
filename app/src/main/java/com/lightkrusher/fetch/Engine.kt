@@ -63,12 +63,13 @@ object Engine {
         return dir
     }
 
-    fun buildInfoRequest(url: String): YoutubeDLRequest {
+    fun buildInfoRequest(url: String, referer: String? = null): YoutubeDLRequest {
         val req = YoutubeDLRequest(url.trim())
         req.addOption("--no-playlist")
         req.addOption("--socket-timeout", "20")
         req.addOption("--no-warnings")
         req.addOption("--extractor-args", YOUTUBE_EXTRACTOR_ARGS)
+        if (!referer.isNullOrBlank()) req.addOption("--referer", referer)
         return req
     }
 
@@ -76,7 +77,8 @@ object Engine {
         url: String,
         outDir: File,
         mode: String,
-        quality: String
+        quality: String,
+        referer: String? = null
     ): YoutubeDLRequest {
         val req = YoutubeDLRequest(url.trim())
         req.addOption("--no-playlist")
@@ -93,6 +95,7 @@ object Engine {
         // ([ExtractAudio], [Merger], format count) reach the progress parser.
         req.addOption("--no-quiet")
         req.addOption("--extractor-args", YOUTUBE_EXTRACTOR_ARGS)
+        if (!referer.isNullOrBlank()) req.addOption("--referer", referer)
         val template = File(outDir, "%(title)s [%(id)s].%(ext)s").absolutePath
         req.addOption("-o", template)
 

@@ -84,4 +84,14 @@
     <string name="howto_title">工作原理与使用说明</string>
     <string name="howto_steps">1. 粘贴或分享视频/音乐链接。\n2. 点击检查链接，然后选择视频或音频及清晰度。\n3. 点击下载并查看进度；文件保存在 Download/LIGHT Fetch。</string>
     <string name="howto_note">工作原理：yt-dlp 和 ffmpeg 在设备本地运行，用于获取信息、下载和转换媒体。需要网络连接；仅支持您有权保存的公开链接。大文件耗时取决于网速，较长音频转换需要额外时间。</string>
+    <string name="fetch_sniffing">正在扫描页面以查找媒体...</string>
+    <string name="error_unsupported">引擎暂不支持此网站</string>
+    <string name="error_login">此链接需要登录或已验证的会话</string>
+    <string name="error_not_found">未找到内容或内容已被删除</string>
+    <string name="error_blocked">网站拒绝了请求 (403)</string>
+    <string name="error_geo">此内容在您的地区被屏蔽</string>
+    <string name="error_drm">此内容受保护 (DRM)，无法下载</string>
+    <string name="error_network">网络错误或超时</string>
+    <string name="error_extract">无法读取此页面（网站布局可能已更改）</string>
+    <string name="error_format">请求的质量/格式不可用</string>
 </resources>
