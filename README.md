@@ -11,8 +11,7 @@ Universal all-in-one Android video & music downloader. Paste or share a link, pi
 - Foreground service keeps downloads running in the background with progress, finished, and failed notifications (original app icon as large icon).
 - Local download history (last 30 items) with Open, Share, and Remove actions, saved to `Download/LIGHT Fetch`.
 - Built-in yt-dlp engine with an in-app "Update yt-dlp" button so the extractor stays current when sites change.
-- Adaptive terminal-style app icon, dark neon-purple UI, and full localization in 9 languages (English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Portuguese (Brazil), Japanese, Malay).
-- Plays a short ~4 second Kira laugh sound on launch (with smooth fade-out) — no blocking splash screen.
+- Circular adaptive app icon, dark neon-purple UI, and full localization in 9 languages (English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Portuguese (Brazil), Japanese, Malay).
 
 ## Supported Devices
 

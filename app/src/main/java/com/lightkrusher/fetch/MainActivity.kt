@@ -6,12 +6,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
@@ -32,7 +29,6 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: Prefs
-    private val audioFadeHandler = Handler(Looper.getMainLooper())
 
     private lateinit var etUrl: EditText
     private lateinit var btnPaste: TextView
@@ -61,8 +57,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnUpdateEngine: TextView
     private lateinit var tvAboutVersion: TextView
 
-    private var kiraPlayer: MediaPlayer? = null
-    private var fadingPlayer: MediaPlayer? = null
     private var pendingDownloadUrl: String? = null
 
     private var fetching = false
@@ -166,7 +160,6 @@ class MainActivity : AppCompatActivity() {
         setupClicks()
         renderHistory()
         refreshEngineVersion()
-        setupLaunchSound()
         askNotificationPermission()
 
         DownloadService.addListener(downloadListener)
@@ -190,25 +183,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         DownloadService.removeListener(downloadListener)
-        audioFadeHandler.removeCallbacksAndMessages(null)
-        try {
-            kiraPlayer?.stop()
-        } catch (_: Throwable) {
-        }
-        try {
-            kiraPlayer?.release()
-        } catch (_: Throwable) {
-        }
-        kiraPlayer = null
-        try {
-            fadingPlayer?.stop()
-        } catch (_: Throwable) {
-        }
-        try {
-            fadingPlayer?.release()
-        } catch (_: Throwable) {
-        }
-        fadingPlayer = null
         super.onDestroy()
     }
 
@@ -244,53 +218,6 @@ class MainActivity : AppCompatActivity() {
         tvEngineVersion = findViewById(R.id.tvEngineVersion)
         btnUpdateEngine = findViewById(R.id.btnUpdateEngine)
         tvAboutVersion = findViewById(R.id.tvAboutVersion)
-    }
-
-    // ---------------- Launch sound (no blocking splash) ----------------
-
-    private fun setupLaunchSound() {
-        try {
-            kiraPlayer = MediaPlayer.create(this, R.raw.kira_laugh_edit11_audio)?.also {
-                it.setVolume(0.9f, 0.9f)
-                it.start()
-            }
-        } catch (_: Throwable) {
-            kiraPlayer = null
-        }
-        // Play for ~4 seconds total, then stop with a short smooth fade-out.
-        audioFadeHandler.postDelayed({ fadeOutKiraAudio() }, 3_600L)
-    }
-
-    private fun fadeOutKiraAudio() {
-        val mp = kiraPlayer ?: return
-        kiraPlayer = null
-        fadingPlayer = mp
-        val steps = 12
-        var step = 0
-        val runnable = object : Runnable {
-            override fun run() {
-                step++
-                val vol = (0.9f * (1f - step.toFloat() / steps.toFloat())).coerceAtLeast(0f)
-                try {
-                    mp.setVolume(vol, vol)
-                } catch (_: Throwable) {
-                }
-                if (step < steps) {
-                    audioFadeHandler.postDelayed(this, 30L)
-                } else {
-                    try {
-                        mp.stop()
-                    } catch (_: Throwable) {
-                    }
-                    try {
-                        mp.release()
-                    } catch (_: Throwable) {
-                    }
-                    if (fadingPlayer === mp) fadingPlayer = null
-                }
-            }
-        }
-        audioFadeHandler.postDelayed(runnable, 30L)
     }
 
     private fun askNotificationPermission() {
