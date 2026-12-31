@@ -29,7 +29,7 @@
     <string name="btn_download">Download</string>
     <string name="downloading_title">Downloading</string>
     <string name="btn_cancel">Cancel</string>
-    <string name="preparing_engine">Preparing engine...</string>
+    <string name="preparing_engine">Preparing download...</string>
     <string name="processing_media">Processing media...</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>

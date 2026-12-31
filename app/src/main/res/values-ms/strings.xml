@@ -29,7 +29,7 @@
     <string name="btn_download">Muat Turun</string>
     <string name="downloading_title">Memuat turun</string>
     <string name="btn_cancel">Batal</string>
-    <string name="preparing_engine">Menyediakan enjin...</string>
+    <string name="preparing_engine">Menyediakan muat turun...</string>
     <string name="processing_media">Memproses media...</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>

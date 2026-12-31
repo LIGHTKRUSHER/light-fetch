@@ -29,7 +29,7 @@
     <string name="btn_download">I-download</string>
     <string name="downloading_title">Nagda-download</string>
     <string name="btn_cancel">Kanselahin</string>
-    <string name="preparing_engine">Inihahanda ang engine...</string>
+    <string name="preparing_engine">Inihahanda ang download...</string>
     <string name="processing_media">Pinoproseso ang media...</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>

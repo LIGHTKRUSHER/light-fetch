@@ -29,7 +29,7 @@
     <string name="btn_download">ダウンロード</string>
     <string name="downloading_title">ダウンロード中</string>
     <string name="btn_cancel">キャンセル</string>
-    <string name="preparing_engine">エンジンを準備中...</string>
+    <string name="preparing_engine">ダウンロードを準備中...</string>
     <string name="processing_media">メディアを処理中...</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>

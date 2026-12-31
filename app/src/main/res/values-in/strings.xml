@@ -29,7 +29,7 @@
     <string name="btn_download">Unduh</string>
     <string name="downloading_title">Mengunduh</string>
     <string name="btn_cancel">Batal</string>
-    <string name="preparing_engine">Menyiapkan mesin...</string>
+    <string name="preparing_engine">Menyiapkan unduhan...</string>
     <string name="processing_media">Memproses media...</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>

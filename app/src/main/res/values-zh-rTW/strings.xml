@@ -29,7 +29,7 @@
     <string name="btn_download">下載</string>
     <string name="downloading_title">正在下載</string>
     <string name="btn_cancel">取消</string>
-    <string name="preparing_engine">正在準備引擎...</string>
+    <string name="preparing_engine">正在準備下載...</string>
     <string name="processing_media">正在處理媒體...</string>
     <string name="progress_eta">%1$d%% • ETA %2$s</string>
     <string name="progress_eta_none">%1$d%% • ETA --:--</string>

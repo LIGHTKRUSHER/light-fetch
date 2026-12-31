@@ -81,6 +81,7 @@ object Engine {
         val req = YoutubeDLRequest(url.trim())
         req.addOption("--no-playlist")
         req.addOption("--newline")
+        req.addOption("--progress")
         req.addOption("--no-warnings")
         req.addOption("--retries", "5")
         req.addOption("--fragment-retries", "5")
