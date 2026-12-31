@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      universal:
+        description: 'Also build and upload universal APK (~200MB)'
+        required: false
+        default: 'false'
 
 jobs:
   build:
@@ -81,17 +86,38 @@ jobs:
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
           ls -lh app/build/outputs/apk/release/
           mkdir -p dist
-          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+          for abi in arm64-v8a armeabi-v7a; do
             SRC="app/build/outputs/apk/release/app-${abi}-release.apk"
             if [ -f "$SRC" ]; then
               cp "$SRC" "dist/LIGHT-Fetch-v${VERSION}-${abi}-release.apk"
             fi
           done
-          cp app/build/outputs/apk/release/app-universal-release.apk "dist/LIGHT-Fetch-v${VERSION}-universal-release.apk"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.universal }}" = "true" ]; then
+            cp app/build/outputs/apk/release/app-universal-release.apk "dist/LIGHT-Fetch-v${VERSION}-universal-release.apk"
+          fi
           ls -lh dist/
 
-      - name: Upload Release APK Artifact
+      - name: Upload arm64-v8a APK
         uses: actions/upload-artifact@v4
         with:
-          name: LIGHT-Fetch-Release-APKs
-          path: dist/*.apk
+          name: LIGHT-Fetch-arm64-v8a-APK
+          path: dist/LIGHT-Fetch-*-arm64-v8a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload armeabi-v7a APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LIGHT-Fetch-armeabi-v7a-APK
+          path: dist/LIGHT-Fetch-*-armeabi-v7a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload universal APK
+        if: github.event_name == 'workflow_dispatch' && inputs.universal == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: LIGHT-Fetch-universal-APK
+          path: dist/LIGHT-Fetch-*-universal-release.apk
+          if-no-files-found: error
+          retention-days: 7
