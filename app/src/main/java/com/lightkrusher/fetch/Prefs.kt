@@ -22,6 +22,12 @@ class Prefs(ctx: Context) {
             sp.edit().putBoolean("first_launch", value).apply()
         }
 
+    var engineBundleCode: Int
+        get() = sp.getInt("engine_bundle_code", 0)
+        set(value) {
+            sp.edit().putInt("engine_bundle_code", value).apply()
+        }
+
     fun history(): List<HistoryItem> {
         val raw = sp.getString("history", null) ?: return emptyList()
         return try {

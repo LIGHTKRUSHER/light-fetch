@@ -13,6 +13,9 @@ object Engine {
     const val MODE_AUDIO = "audio"
     const val QUALITY_BEST = "best"
 
+    // yt-dlp release bundled in res/raw/ytdlp (overrides youtubedl-android's older copy).
+    private const val BUNDLED_ENGINE_TAG = "2026.12.12"
+
     @Volatile
     private var ready = false
 
@@ -20,12 +23,32 @@ object Engine {
     fun ensureInit(ctx: Context) {
         if (ready) return
         val app = ctx.applicationContext
+        refreshBundledEngine(app)
         YoutubeDL.getInstance().init(app)
         try {
             FFmpeg.getInstance().init(app)
         } catch (_: Throwable) {
         }
         ready = true
+    }
+
+    private fun refreshBundledEngine(app: Context) {
+        val prefs = Prefs(app)
+        if (prefs.engineBundleCode == BuildConfig.VERSION_CODE) return
+        runCatching {
+            val libPrefs = app.getSharedPreferences("youtubedl-android", Context.MODE_PRIVATE)
+            val installed = libPrefs.getString("dlpVersion", null)
+            if (installed == null || installed <= BUNDLED_ENGINE_TAG) {
+                val base = File(app.noBackupFilesDir, "youtubedl-android")
+                val engineDir = File(base, "yt-dlp")
+                if (engineDir.exists()) engineDir.deleteRecursively()
+                libPrefs.edit()
+                    .putString("dlpVersion", BUNDLED_ENGINE_TAG)
+                    .putString("dlpVersionName", BUNDLED_ENGINE_TAG)
+                    .apply()
+            }
+            prefs.engineBundleCode = BuildConfig.VERSION_CODE
+        }
     }
 
     @Suppress("DEPRECATION")
