@@ -16,6 +16,10 @@ object Engine {
     // yt-dlp release bundled in res/raw/ytdlp (overrides youtubedl-android's older copy).
     private const val BUNDLED_ENGINE_TAG = "2026.12.12"
 
+    // Use the fast visionos player client: it skips the slow QuickJS JS challenge
+    // (which took ~60s on low-end devices) and still exposes up to 1080p + audio.
+    private const val YOUTUBE_EXTRACTOR_ARGS = "youtube:player_client=visionos"
+
     @Volatile
     private var ready = false
 
@@ -64,6 +68,7 @@ object Engine {
         req.addOption("--no-playlist")
         req.addOption("--socket-timeout", "20")
         req.addOption("--no-warnings")
+        req.addOption("--extractor-args", YOUTUBE_EXTRACTOR_ARGS)
         return req
     }
 
@@ -83,6 +88,7 @@ object Engine {
         req.addOption("--no-mtime")
         req.addOption("--no-simulate")
         req.addOption("--print", "after_move:filepath")
+        req.addOption("--extractor-args", YOUTUBE_EXTRACTOR_ARGS)
         val template = File(outDir, "%(title)s [%(id)s].%(ext)s").absolutePath
         req.addOption("-o", template)
 
