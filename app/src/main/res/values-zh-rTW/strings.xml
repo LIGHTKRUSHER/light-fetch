@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">正在準備下載引擎...</string>
-    <string name="splash_skip">點擊任意處略過</string>
     <string name="toast_clipboard_empty">剪貼簿是空的</string>
     <string name="toast_invalid_url">無效的連結</string>
     <string name="toast_busy">已有下載正在進行</string>

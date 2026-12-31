@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">Inihahanda ang download engine...</string>
-    <string name="splash_skip">I-tap kahit saan para laktawan</string>
     <string name="toast_clipboard_empty">Walang laman ang clipboard</string>
     <string name="toast_invalid_url">Hindi valid ang link</string>
     <string name="toast_busy">May download na tumatakbo</string>

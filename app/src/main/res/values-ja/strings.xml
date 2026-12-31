@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">ダウンロードエンジンを準備中...</string>
-    <string name="splash_skip">画面をタップしてスキップ</string>
     <string name="toast_clipboard_empty">クリップボードは空です</string>
     <string name="toast_invalid_url">無効なリンクです</string>
     <string name="toast_busy">ダウンロードが実行中です</string>

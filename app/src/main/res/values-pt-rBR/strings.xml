@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">Preparando o mecanismo de download...</string>
-    <string name="splash_skip">Toque em qualquer lugar para pular</string>
     <string name="toast_clipboard_empty">A área de transferência está vazia</string>
     <string name="toast_invalid_url">Link inválido</string>
     <string name="toast_busy">Já existe um download em andamento</string>

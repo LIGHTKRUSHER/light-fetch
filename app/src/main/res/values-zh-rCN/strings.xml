@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">正在准备下载引擎...</string>
-    <string name="splash_skip">点击任意处跳过</string>
     <string name="toast_clipboard_empty">剪贴板为空</string>
     <string name="toast_invalid_url">无效链接</string>
     <string name="toast_busy">已有下载正在进行</string>

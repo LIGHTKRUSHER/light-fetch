@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">Menyiapkan mesin unduhan...</string>
-    <string name="splash_skip">Ketuk di mana saja untuk lewati</string>
     <string name="toast_clipboard_empty">Papan klip kosong</string>
     <string name="toast_invalid_url">Tautan tidak valid</string>
     <string name="toast_busy">Masih ada unduhan berjalan</string>

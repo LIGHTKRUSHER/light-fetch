@@ -6,9 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.ImageDecoder
-import android.graphics.drawable.AnimatedImageDrawable
-import android.graphics.drawable.Drawable
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
@@ -18,14 +15,12 @@ import android.os.Looper
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -37,7 +32,6 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: Prefs
-    private val splashHandler = Handler(Looper.getMainLooper())
     private val audioFadeHandler = Handler(Looper.getMainLooper())
 
     private lateinit var etUrl: EditText
@@ -66,14 +60,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvEngineVersion: TextView
     private lateinit var btnUpdateEngine: TextView
     private lateinit var tvAboutVersion: TextView
-    private lateinit var loadingOverlay: FrameLayout
-    private lateinit var kiraImage: ImageView
 
-    private var kiraDrawable: Drawable? = null
     private var kiraPlayer: MediaPlayer? = null
     private var fadingPlayer: MediaPlayer? = null
-    private var splashFinished = false
-    private var pendingSharedUrl: String? = null
     private var pendingDownloadUrl: String? = null
 
     private var fetching = false
@@ -156,7 +145,8 @@ class MainActivity : AppCompatActivity() {
         setupClicks()
         renderHistory()
         refreshEngineVersion()
-        setupSplash()
+        setupLaunchSound()
+        askNotificationPermission()
 
         DownloadService.addListener(downloadListener)
         if (DownloadService.isRunning) {
@@ -179,9 +169,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         DownloadService.removeListener(downloadListener)
-        splashHandler.removeCallbacksAndMessages(null)
         audioFadeHandler.removeCallbacksAndMessages(null)
-        stopKiraAnimation()
         try {
             kiraPlayer?.stop()
         } catch (_: Throwable) {
@@ -235,15 +223,11 @@ class MainActivity : AppCompatActivity() {
         tvEngineVersion = findViewById(R.id.tvEngineVersion)
         btnUpdateEngine = findViewById(R.id.btnUpdateEngine)
         tvAboutVersion = findViewById(R.id.tvAboutVersion)
-        loadingOverlay = findViewById(R.id.loadingOverlay)
-        kiraImage = findViewById(R.id.kiraImage)
     }
 
-    // ---------------- Splash ----------------
+    // ---------------- Launch sound (no blocking splash) ----------------
 
-    private fun setupSplash() {
-        loadingOverlay.setOnClickListener { hideSplash() }
-        startKiraAnimation()
+    private fun setupLaunchSound() {
         try {
             kiraPlayer = MediaPlayer.create(this, R.raw.kira_laugh_edit11_audio)?.also {
                 it.setVolume(0.9f, 0.9f)
@@ -252,76 +236,8 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Throwable) {
             kiraPlayer = null
         }
-
-        if (prefs.firstLaunch) {
-            splashHandler.postDelayed({ hideSplash() }, 11_500L)
-            splashHandler.postDelayed({ hideSplash() }, 12_000L)
-        } else {
-            splashHandler.postDelayed({ hideSplash() }, 2_000L)
-            splashHandler.postDelayed({ hideSplash() }, 4_000L)
-        }
-    }
-
-    private fun startKiraAnimation() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            startKiraAnimationApi28()
-        } else {
-            kiraImage.setImageResource(R.drawable.kira_still)
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.P)
-    private fun startKiraAnimationApi28() {
-        try {
-            val drawable = ImageDecoder.decodeDrawable(
-                ImageDecoder.createSource(resources, R.raw.kira_laugh_body_edit11_loop)
-            )
-            kiraImage.setImageDrawable(drawable)
-            if (drawable is AnimatedImageDrawable) {
-                drawable.repeatCount = 0
-                drawable.start()
-                kiraDrawable = drawable
-            }
-        } catch (_: Throwable) {
-            kiraImage.setImageResource(R.drawable.kira_still)
-            kiraDrawable = null
-        }
-    }
-
-    private fun stopKiraAnimation() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            (kiraDrawable as? AnimatedImageDrawable)?.stop()
-        }
-        kiraDrawable = null
-    }
-
-    private fun hideSplash() {
-        if (splashFinished || isFinishing || isDestroyed) return
-        splashFinished = true
-        prefs.firstLaunch = false
-        splashHandler.removeCallbacksAndMessages(null)
-
-        loadingOverlay.isClickable = false
-        loadingOverlay.animate()
-            .alpha(0f)
-            .setDuration(350L)
-            .withEndAction {
-                loadingOverlay.visibility = View.GONE
-                loadingOverlay.alpha = 1f
-            }
-            .start()
-
-        stopKiraAnimation()
-        fadeOutKiraAudio()
-        askNotificationPermission()
-
-        val shared = pendingSharedUrl
-        pendingSharedUrl = null
-        if (shared != null) {
-            etUrl.setText(shared)
-            fetchInfo(shared)
-        }
-        renderHistory()
+        // Play for ~4 seconds total, then stop with a short smooth fade-out.
+        audioFadeHandler.postDelayed({ fadeOutKiraAudio() }, 3_600L)
     }
 
     private fun fadeOutKiraAudio() {
@@ -374,10 +290,8 @@ class MainActivity : AppCompatActivity() {
         if (text.isEmpty()) return
         val url = extractUrl(text) ?: return
         etUrl.setText(url)
-        if (splashFinished && !isFinishing && !isDestroyed) {
+        if (!isFinishing && !isDestroyed) {
             fetchInfo(url)
-        } else {
-            pendingSharedUrl = url
         }
     }
 

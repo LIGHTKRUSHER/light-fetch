@@ -52,8 +52,6 @@
     <string name="link_website">MagiskModule</string>
     <string name="link_github">GitHub</string>
     <string name="about_version">LIGHT Fetch v%1$s</string>
-    <string name="splash_status">Đang chuẩn bị công cụ tải xuống...</string>
-    <string name="splash_skip">Chạm bất kỳ đâu để bỏ qua</string>
     <string name="toast_clipboard_empty">Bộ nhớ tạm trống</string>
     <string name="toast_invalid_url">Liên kết không hợp lệ</string>
     <string name="toast_busy">Đang có một tệp tải xuống chạy</string>
