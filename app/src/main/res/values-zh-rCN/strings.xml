@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">下载已停止</string>
     <string name="notif_action_cancel">取消</string>
     <string name="notif_action_open">打开</string>
+    <string name="howto_title">工作原理与使用说明</string>
+    <string name="howto_steps">1. 粘贴或分享视频/音乐链接。\n2. 点击检查链接，然后选择视频或音频及清晰度。\n3. 点击下载并查看进度；文件保存在 Download/LIGHT Fetch。</string>
+    <string name="howto_note">工作原理：yt-dlp 和 ffmpeg 在设备本地运行，用于获取信息、下载和转换媒体。需要网络连接；仅支持您有权保存的公开链接。大文件耗时取决于网速，较长音频转换需要额外时间。</string>
 </resources>

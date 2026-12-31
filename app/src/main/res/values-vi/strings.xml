@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">Quá trình tải xuống đã dừng</string>
     <string name="notif_action_cancel">Hủy</string>
     <string name="notif_action_open">Mở</string>
+    <string name="howto_title">Cách hoạt động &amp; Hướng dẫn sử dụng</string>
+    <string name="howto_steps">1. Dán hoặc chia sẻ liên kết video/nhạc.\n2. Nhấn Kiểm tra liên kết, sau đó chọn Video hoặc Audio và chất lượng.\n3. Nhấn Tải xuống và theo dõi tiến trình; tệp được lưu vào Download/LIGHT Fetch.</string>
+    <string name="howto_note">Cách hoạt động: yt-dlp và ffmpeg chạy cục bộ trên thiết bị để lấy thông tin, tải xuống và chuyển đổi media. Cần kết nối internet; chỉ hỗ trợ liên kết công khai mà bạn có quyền lưu. Tệp lớn mất thời gian tùy tốc độ mạng, và âm thanh dài cần thêm thời gian để chuyển đổi.</string>
 </resources>

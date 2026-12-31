@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">Muat turun dihentikan</string>
     <string name="notif_action_cancel">Batal</string>
     <string name="notif_action_open">Buka</string>
+    <string name="howto_title">Cara Kerja &amp; Panduan Penggunaan</string>
+    <string name="howto_steps">1. Tampal atau kongsi pautan video/muzik.\n2. Ketik Semak pautan, kemudian pilih Video atau Audio dan kualitinya.\n3. Ketik Muat turun dan pantau kemajuan; fail disimpan di Download/LIGHT Fetch.</string>
+    <string name="howto_note">Cara kerja: yt-dlp dan ffmpeg berjalan setempat pada peranti untuk mengambil maklumat, memuat turun dan menukar media. Memerlukan sambungan internet; hanya menyokong pautan awam yang anda berhak simpan. Fail besar mengambil masa bergantung pada kelajuan rangkaian, dan audio panjang memerlukan masa tambahan untuk penukaran.</string>
 </resources>

@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">O download foi interrompido</string>
     <string name="notif_action_cancel">Cancelar</string>
     <string name="notif_action_open">Abrir</string>
+    <string name="howto_title">Como Funciona e Como Usar</string>
+    <string name="howto_steps">1. Cole ou compartilhe um link de vídeo/música.\n2. Toque em Verificar link, depois escolha Vídeo ou Áudio e a qualidade.\n3. Toque em Baixar e acompanhe o progresso; os arquivos são salvos em Download/LIGHT Fetch.</string>
+    <string name="howto_note">Como funciona: yt-dlp e ffmpeg rodam localmente no aparelho para obter informações, baixar e converter mídia. Requer conexão com a internet; só suporta links públicos que você tem direito de salvar. Arquivos grandes levam tempo conforme a velocidade da rede, e áudios longos precisam de tempo extra para converter.</string>
 </resources>

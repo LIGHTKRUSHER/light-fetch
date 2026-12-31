@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">Huminto ang download</string>
     <string name="notif_action_cancel">Kanselahin</string>
     <string name="notif_action_open">Buksan</string>
+    <string name="howto_title">Paano Ito Gumagana at Paano Gamitin</string>
+    <string name="howto_steps">1. I-paste o i-share ang link ng video/musika.\n2. I-tap ang Suriin ang link, pagkatapos piliin ang Video o Audio at ang kalidad.\n3. I-tap ang I-download at panoorin ang progreso; naka-save ang mga file sa Download/LIGHT Fetch.</string>
+    <string name="howto_note">Paano gumagana: ang yt-dlp at ffmpeg ay tumatakbo nang lokal sa device upang kunin ang impormasyon, mag-download, at mag-convert ng media. Kailangan ng koneksyon sa internet; sinusuportahan lamang ang mga pampublikong link na may karapatan kang i-save. Ang malalaking file ay tumatagal depende sa bilis ng network, at ang mahabang audio ay nangangailangan ng dagdag na oras para mag-convert.</string>
 </resources>

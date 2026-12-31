@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">ダウンロードを停止しました</string>
     <string name="notif_action_cancel">キャンセル</string>
     <string name="notif_action_open">開く</string>
+    <string name="howto_title">仕組みと使い方</string>
+    <string name="howto_steps">1. 動画・音楽のリンクを貼り付けるか共有します。\n2. 「リンクを確認」をタップし、動画または音声と画質を選びます。\n3. 「ダウンロード」をタップして進行状況を確認します。ファイルは Download/LIGHT Fetch に保存されます。</string>
+    <string name="howto_note">仕組み：yt-dlp と ffmpeg が端末上で動作し、情報取得・ダウンロード・変換を行います。インターネット接続が必要で、保存する権利のある公開リンクのみ対応します。大きなファイルは回線速度により時間がかかり、長い音声は変換に追加の時間が必要です。</string>
 </resources>

@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">The download was stopped</string>
     <string name="notif_action_cancel">Cancel</string>
     <string name="notif_action_open">Open</string>
+    <string name="howto_title">How It Works &amp; How to Use</string>
+    <string name="howto_steps">1. Paste or share a video/music link.\n2. Tap Check link, then choose Video or Audio and the quality.\n3. Tap Download and watch the progress; files are saved to Download/LIGHT Fetch.</string>
+    <string name="howto_note">How it works: yt-dlp and ffmpeg run locally on your device to fetch info, download, and convert media. Needs an internet connection; only public links you have the right to save are supported. Large files take time depending on network speed, and long audio needs extra time to convert.</string>
 </resources>

@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">Unduhan dihentikan</string>
     <string name="notif_action_cancel">Batal</string>
     <string name="notif_action_open">Buka</string>
+    <string name="howto_title">Cara Kerja &amp; Petunjuk Pemakaian</string>
+    <string name="howto_steps">1. Tempel atau bagikan tautan video/musik.\n2. Ketuk Cek tautan, lalu pilih Video atau Audio dan kualitasnya.\n3. Ketuk Unduh dan pantau progresnya; file tersimpan di Download/LIGHT Fetch.</string>
+    <string name="howto_note">Cara kerja: yt-dlp dan ffmpeg berjalan lokal di perangkat untuk mengambil info, mengunduh, dan mengonversi media. Butuh koneksi internet; hanya mendukung tautan publik yang berhak Anda simpan. File besar butuh waktu tergantung kecepatan jaringan, dan audio panjang butuh waktu tambahan untuk konversi.</string>
 </resources>

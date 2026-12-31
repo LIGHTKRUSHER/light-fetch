@@ -81,4 +81,7 @@
     <string name="notif_canceled_text">下載已停止</string>
     <string name="notif_action_cancel">取消</string>
     <string name="notif_action_open">開啟</string>
+    <string name="howto_title">運作方式與使用說明</string>
+    <string name="howto_steps">1. 貼上或分享影片/音樂連結。\n2. 點擊檢查連結，然後選擇影片或音訊及品質。\n3. 點擊下載並查看進度；檔案儲存於 Download/LIGHT Fetch。</string>
+    <string name="howto_note">運作方式：yt-dlp 與 ffmpeg 在裝置本機執行，用於取得資訊、下載及轉換媒體。需要網路連線；僅支援您有權儲存的公開連結。大型檔案耗時取決於網速，較長音訊轉換需要額外時間。</string>
 </resources>
