@@ -136,6 +136,8 @@ class DownloadService : Service() {
             var speed = 0L
             var lastStage = STAGE_PREPARING
             var postProcessing = false
+            var totalStreams = 0
+            var streamsDone = 0
             val response = YoutubeDL.getInstance().execute(request, activeProcessId) { progress, eta, line ->
                 val now = System.currentTimeMillis()
                 val pct = progress.toInt().coerceIn(0, 100)
@@ -148,15 +150,28 @@ class DownloadService : Service() {
                     }
                     speed = (value * unit).toLong()
                 }
-                if (!postProcessing && (
-                        line.contains("[ExtractAudio]") ||
+                if (!postProcessing) {
+                    FORMATS_REGEX.find(line)?.let { m ->
+                        val spec = m.groupValues[1]
+                        totalStreams = spec.split('+').count { it.isNotBlank() }
+                    }
+                    if (STREAM_DONE_REGEX.containsMatchIn(line)) {
+                        streamsDone++
+                        val expected = when {
+                            totalStreams > 0 -> totalStreams
+                            mode == Engine.MODE_AUDIO -> 1
+                            else -> Int.MAX_VALUE
+                        }
+                        if (streamsDone >= expected) postProcessing = true
+                    }
+                    if (line.contains("[ExtractAudio]") ||
                         line.contains("[Merger]") ||
                         line.contains("[VideoConvertor]") ||
                         line.contains("[Fixup") ||
                         line.contains("[MoveFiles]")
-                    )
-                ) {
-                    postProcessing = true
+                    ) {
+                        postProcessing = true
+                    }
                 }
                 val stage = when {
                     postProcessing -> if (mode == Engine.MODE_AUDIO) STAGE_PROCESSING_AUDIO else STAGE_PROCESSING_VIDEO
@@ -418,6 +433,8 @@ class DownloadService : Service() {
         private const val NOTIF_PROGRESS = 2001
         private const val NOTIF_RESULT = 2002
         private val SPEED_REGEX = Regex("""at\s+([0-9.]+)\s*(KiB|MiB|GiB|KB|MB|GB)/s""")
+        private val FORMATS_REGEX = Regex("""Downloading \d+ format\(s\):\s*(\S+)""")
+        private val STREAM_DONE_REGEX = Regex("""^\[download\]\s+100% of\s""")
 
         @Volatile
         var isRunning = false

@@ -89,6 +89,9 @@ object Engine {
         req.addOption("--no-mtime")
         req.addOption("--no-simulate")
         req.addOption("--print", "after_move:filepath")
+        // --print implies --quiet; disable it so post-processing logs
+        // ([ExtractAudio], [Merger], format count) reach the progress parser.
+        req.addOption("--no-quiet")
         req.addOption("--extractor-args", YOUTUBE_EXTRACTOR_ARGS)
         val template = File(outDir, "%(title)s [%(id)s].%(ext)s").absolutePath
         req.addOption("-o", template)
